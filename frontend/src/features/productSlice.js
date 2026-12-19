@@ -1,41 +1,28 @@
-
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import API from '../api/axios';
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import API from "../api/axios";
 
 export const addProduct = createAsyncThunk(
-    'products/addProduct',
+    "products/addProduct",
     async (formData, { rejectWithValue }) => {
         try {
-            const response = await API.post('/products', formData);
-
+            const response = await API.post("/products/create", formData);
             return response.data;
-
         } catch (error) {
-            return rejectWithValue(
-                error.response?.data?.message || 'Failed to add product'
-            );
+            return rejectWithValue(error.response?.data?.message || "Failed to add product");
         }
     }
 );
 
 const productSlice = createSlice({
-    name: 'products',
-
-    initialState: {
-        items: [],
-        loading: false,
-        error: null,
-        success: false,
-    },
-
+    name: "products",
+    initialState: { items: [], loading: false, error: null, success: false },
     reducers: {
         resetProductState: (state) => {
             state.loading = false;
             state.error = null;
             state.success = false;
-        },
+        }
     },
-
     extraReducers: (builder) => {
         builder
             .addCase(addProduct.pending, (state) => {
@@ -43,20 +30,17 @@ const productSlice = createSlice({
                 state.error = null;
                 state.success = false;
             })
-
             .addCase(addProduct.fulfilled, (state, action) => {
                 state.loading = false;
                 state.success = true;
                 state.items.push(action.payload);
             })
-
             .addCase(addProduct.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload;
+                state.error = action.payload || action.error.message;
             });
-    },
+    }
 });
 
 export const { resetProductState } = productSlice.actions;
-
 export default productSlice.reducer;
