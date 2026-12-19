@@ -1,22 +1,25 @@
+
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import API from "../api/axios";
 
-export const registerUser = createAsyncThunk('auth/register', async (data) => {
-    const response = await axios.post('http://localhost:5000/auth/register',data)
+export const registerUser = createAsyncThunk(
+  'auth/register',
+  async (data) => {
+    const response = await API.post('/auth/register', data);
     return response.data;
   }
 );
 
-export const loginUser = createAsyncThunk('auth/login', async (data) => {
-    const response = await axios.post('http://localhost:5000/auth/login',data);
+export const loginUser = createAsyncThunk(
+  'auth/login',
+  async (data) => {
+    const response = await API.post('/auth/login', data);
     return response.data;
   }
 );
 
-const currentUser = JSON.parse(localStorage.getItem('user'))
-
-const token = JSON.parse(localStorage.getItem('token'))
- 
+const currentUser = JSON.parse(localStorage.getItem('user'));
+const token = JSON.parse(localStorage.getItem('token'));
 
 const initialState = {
   user: currentUser || null,
@@ -40,7 +43,6 @@ const authSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
       })
@@ -59,7 +61,6 @@ const authSlice = createSlice({
         state.loading = false;
       })
 
-      
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
       })
